@@ -84,16 +84,28 @@ function ensurePlayerExists({
   controlsRow.style.gap = "12px";
 
   const pauseBtn = document.createElement("button");
-  pauseBtn.textContent = "Pause / Resume";
+  pauseBtn.innerHTML = "⏸";
+  pauseBtn.title = "Pause";
   pauseBtn.style.border = "none";
   pauseBtn.style.borderRadius = "999px";
-  pauseBtn.style.padding = "10px 14px";
+  pauseBtn.style.padding = "10px 16px";
   pauseBtn.style.cursor = "pointer";
-  pauseBtn.style.fontSize = "13px";
-  pauseBtn.style.fontWeight = "600";
-  pauseBtn.style.background = accent;
+  pauseBtn.style.fontSize = "16px";
+  pauseBtn.style.background = accentLight;
   pauseBtn.style.color = "#3E345D";
-  pauseBtn.addEventListener("click", onTogglePauseResume);
+
+  function syncPauseBtn() {
+    const paused = window.speechSynthesis.paused;
+    pauseBtn.innerHTML = paused ? "▶" : "⏸";
+    pauseBtn.title = paused ? "Resume" : "Pause";
+  }
+
+  window.__readAlongSyncPauseBtn = syncPauseBtn;
+
+  pauseBtn.addEventListener("click", () => {
+    onTogglePauseResume();
+    syncPauseBtn();
+  });
 
   const stopBtn = document.createElement("button");
   stopBtn.textContent = "Stop";
@@ -112,7 +124,7 @@ function ensurePlayerExists({
       btn.style.background = accentDark;
     });
     btn.addEventListener("mouseleave", () => {
-      btn.style.background = btn === pauseBtn ? accent : accentLight;
+      btn.style.background = accentLight;
     });
   });
 
